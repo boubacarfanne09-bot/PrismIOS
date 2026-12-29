@@ -1,0 +1,23 @@
+name: Compilar Prism
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -q PrismiOS.zip
+          cd PrismiOS
+          swift test --package-path Core
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project Prism.xcodeproj -scheme Prism -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Prism.app Payload/
+          zip -qr Prism.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prism-ipa
+          path: PrismiOS/Prism.ipa
