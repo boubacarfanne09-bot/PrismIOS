@@ -8,13 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          
-      - name: Preparar proyecto
-        run: |
-          unzip -oq PrismiOS.zip -d .
-          test -d Core
-          test -f project.yml
-          test -f Info.plist
+          unzip -q PrismiOS.zip
           cd PrismiOS
           swift test --package-path Core
           brew install xcodegen
